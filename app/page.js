@@ -4,7 +4,16 @@ import { useState } from "react";
 export default function HalamanSimulasi() {
   const pesanAwal = {
     role: "assistant",
-    text: "Selamat siang, Dok... Maaf mengganggu waktunya. Saya membawa anak saya ke sini karena belakangan ini saya khawatir sekali dengan kondisinya.",
+    text:
+      "Selamat datang di simulasi kasus Workshop Penemuan Dini Kanker Anak bagi Tenaga Kesehatan oleh RSUP Dr. Hasan Sadikin (RSHS) Bandung.\n\n" +
+      "Pada kegiatan ini, Anda akan berlatih melakukan anamnesis dan pemeriksaan fisik terarah pada kasus anak berdasarkan Lembar Penilaian Awal PDKA, kemudian mengisi hasil pemeriksaan, menginterpretasikan, serta menentukan rencana tatalaksana sebelum mendapat evaluasi.\n\n" +
+      "Fungsi tombol di bagian atas:\n" +
+      "- Keadaan Umum, Kesadaran, Tanda Vital, Mata & KGB Leher, Abdomen, Kulit & Neuro: Meminta hasil pemeriksaan fisik per bagian secara spesifik (Anda juga bisa mengetik pertanyaan atau permintaan sendiri).\n" +
+      "- Selesai: Mengakhiri tahap anamnesis dan pemeriksaan fisik untuk mulai mengisi hasil pemeriksaan PDKA, lalu interpretasi dan rencana tatalaksana.\n" +
+      "- Lanjutkan Anamnesis/Pemeriksaan Fisik: Menandakan Anda ingin melanjutkan sesi tanya jawab atau pemeriksaan fisik.\n" +
+      "- Ganti Kasus Lain: Memulai ulang dengan skenario kasus yang berbeda.\n" +
+      "- Ulangi dari Awal: Mengembalikan simulasi ke penjelasan awal sebelum pasien masuk.\n\n" +
+      "Apabila sudah paham, silakan ketik mengerti untuk memulai dan mempersilakan orang tua pasien masuk.",
   };
 
   const [pesan, setPesan] = useState([pesanAwal]);
@@ -12,9 +21,10 @@ export default function HalamanSimulasi() {
   const [sedangMengetik, setSedangMengetik] = useState(false);
 
   async function kirimPesan(teksKirim) {
-    if (!teksKirim.trim() || sedangMengetik) return;
+    const bersih = teksKirim.replace(/[#*]/g, "").trim();
+    if (!bersih || sedangMengetik) return;
 
-    const riwayatBaru = [...pesan, { role: "user", text: teksKirim }];
+    const riwayatBaru = [...pesan, { role: "user", text: bersih }];
     setPesan(riwayatBaru);
     setKetikan("");
     setSedangMengetik(true);
@@ -26,7 +36,8 @@ export default function HalamanSimulasi() {
         body: JSON.stringify({ messages: riwayatBaru }),
       });
       const data = await respon.json();
-      setPesan([...riwayatBaru, { role: "assistant", text: data.reply || data.error }]);
+      const balasan = (data.reply || data.error || "").replace(/[#*]/g, "");
+      setPesan([...riwayatBaru, { role: "assistant", text: balasan }]);
     } catch {
       setPesan([...riwayatBaru, { role: "assistant", text: "Gagal terhubung ke server." }]);
     } finally {
@@ -35,13 +46,13 @@ export default function HalamanSimulasi() {
   }
 
   return (
-    <div style={{ maxWidth: "780px", margin: "20px auto", fontFamily: "sans-serif", padding: "15px" }}>
+    <div style={{ maxWidth: "800px", margin: "20px auto", fontFamily: "sans-serif", padding: "15px" }}>
       <div style={{ backgroundColor: "#f0f7ff", padding: "20px", borderRadius: "12px", border: "1px solid #cce3ff", marginBottom: "14px" }}>
-        <small style={{ color: "#0056b3", fontWeight: "bold" }}>RSUP DR. HASAN SADIKIN BANDUNG</small>
+        <div style={{ color: "#0056b3", fontWeight: "bold", fontSize: "12px" }}>RSUP DR. HASAN SADIKIN BANDUNG</div>
         <h2 style={{ margin: "5px 0 8px 0", color: "#1a202c" }}>Workshop Penemuan Dini Kanker Anak bagi Tenaga Kesehatan</h2>
-        <p style={{ fontSize: "14px", color: "#4a5568", margin: "0 0 12px 0" }}>
-          Mulai dengan menanyakan keluhan ke orang tua, lalu ikuti alur anamnesis dan minta pemeriksaan fisik spesifik sesuai kebutuhan klinis Anda.
-        </p>
+        <div style={{ fontSize: "14px", color: "#4a5568", margin: "0 0 12px 0" }}>
+          Ketik mengerti pada pesan awal agar orang tua pasien masuk. Gunakan tombol di bawah untuk pemeriksaan fisik per bagian atau mengatur alur sesi.
+        </div>
 
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
           <button onClick={() => kirimPesan("Periksa keadaan umum pasien.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
@@ -62,11 +73,14 @@ export default function HalamanSimulasi() {
         </div>
 
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button onClick={() => kirimPesan("[SELESAI]")} style={{ padding: "8px 14px", borderRadius: "6px", border: "none", background: "#0056b3", color: "white", fontWeight: "bold", cursor: "pointer" }}>
+            Selesai
+          </button>
+          <button onClick={() => kirimPesan("Saya ingin melanjutkan anamnesis / pemeriksaan fisik.")} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #90cdf4", background: "white", color: "#0056b3", cursor: "pointer" }}>
+            Lanjutkan Anamnesis/Pemeriksaan Fisik
+          </button>
           <button onClick={() => kirimPesan("[GANTI KASUS]")} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e0", background: "white", cursor: "pointer" }}>
             Ganti Kasus Lain
-          </button>
-          <button onClick={() => kirimPesan("[EVALUASI]")} style={{ padding: "8px 12px", borderRadius: "6px", border: "none", background: "#0056b3", color: "white", cursor: "pointer" }}>
-            Selesai & Minta Evaluasi
           </button>
           <button onClick={() => setPesan([pesanAwal])} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e0", background: "white", cursor: "pointer" }}>
             Ulangi dari Awal
@@ -94,7 +108,7 @@ export default function HalamanSimulasi() {
             </div>
           </div>
         ))}
-        {sedangMengetik && <p style={{ fontSize: "13px", color: "#718096" }}>Memproses respons...</p>}
+        {sedangMengetik && <div style={{ fontSize: "13px", color: "#718096" }}>Memproses respons...</div>}
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); kirimPesan(ketikan); }} style={{ display: "flex", gap: "10px" }}>
@@ -102,7 +116,7 @@ export default function HalamanSimulasi() {
           type="text"
           value={ketikan}
           onChange={(e) => setKetikan(e.target.value)}
-          placeholder="Tanyakan keluhan atau minta pemeriksaan fisik spesifik (mis. 'tanda vitalnya berapa?')..."
+          placeholder="Ketik 'mengerti' untuk memulai, lalu ajukan anamnesis atau pemeriksaan fisik..."
           style={{ flex: 1, padding: "12px", borderRadius: "8px", border: "1px solid #cbd5e0", fontSize: "14px" }}
         />
         <button type="submit" disabled={sedangMengetik} style={{ padding: "12px 20px", borderRadius: "8px", border: "none", background: "#0056b3", color: "white", fontWeight: "bold", cursor: "pointer" }}>
