@@ -4,7 +4,7 @@ import { useState } from "react";
 export default function HalamanSimulasi() {
   const pesanAwal = {
     role: "assistant",
-    text: "Selamat siang, Dok... Maaf mengganggu waktunya. Saya membawa anak saya ke sini karena belakangan ini saya khawatir sekali dengan kondisinya. Boleh saya ceritakan keluhannya, Dok?",
+    text: "Selamat siang, Dok... Maaf mengganggu waktunya. Saya membawa anak saya ke sini karena belakangan ini saya khawatir sekali dengan kondisinya.",
   };
 
   const [pesan, setPesan] = useState([pesanAwal]);
@@ -35,35 +35,41 @@ export default function HalamanSimulasi() {
   }
 
   return (
-    <div style={{ maxWidth: "760px", margin: "20px auto", fontFamily: "sans-serif", padding: "15px" }}>
+    <div style={{ maxWidth: "780px", margin: "20px auto", fontFamily: "sans-serif", padding: "15px" }}>
       <div style={{ backgroundColor: "#f0f7ff", padding: "20px", borderRadius: "12px", border: "1px solid #cce3ff", marginBottom: "14px" }}>
         <small style={{ color: "#0056b3", fontWeight: "bold" }}>RSUP DR. HASAN SADIKIN BANDUNG</small>
         <h2 style={{ margin: "5px 0 8px 0", color: "#1a202c" }}>Workshop Penemuan Dini Kanker Anak bagi Tenaga Kesehatan</h2>
         <p style={{ fontSize: "14px", color: "#4a5568", margin: "0 0 12px 0" }}>
-          <b>Momen Anamnesis:</b> Tanya langsung ke orang tua pasien. <b>Momen Pemeriksaan Fisik:</b> Ketik pemeriksaan yang diminta (atau klik tombol di bawah) untuk mendapat hasil pemeriksaan fisik dari sistem.
+          Mulai dengan menanyakan keluhan ke orang tua, lalu ikuti alur anamnesis dan minta pemeriksaan fisik spesifik sesuai kebutuhan klinis Anda.
         </p>
 
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
-          <button onClick={() => kirimPesan("Lakukan pemeriksaan fisik umum, tanda vital, pucat, memar, dan kelenjar getah bening.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
-            🩺 PF Umum & KGB
+          <button onClick={() => kirimPesan("Periksa keadaan umum pasien.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
+            Keadaan Umum
           </button>
-          <button onClick={() => kirimPesan("Lakukan pemeriksaan fisik abdomen / palpasi perut secara hati-hati.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
-            🫃 PF Abdomen
+          <button onClick={() => kirimPesan("Periksa kesadaran pasien.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
+            Kesadaran
           </button>
-          <button onClick={() => kirimPesan("Lakukan pemeriksaan fisik mata (refleks cahaya, leukokoria) dan neurologis/ekstremitas.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
-            👁️ PF Mata & Neurologis
+          <button onClick={() => kirimPesan("Periksa tanda-tanda vital pasien.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
+            Tanda Vital
+          </button>
+          <button onClick={() => kirimPesan("Periksa mata dan leher / kelenjar getah bening.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
+            Mata & KGB Leher
+          </button>
+          <button onClick={() => kirimPesan("Periksa abdomen dan kulit / ekstremitas / neurologis.")} style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90cdf4", background: "#ebf8ff", color: "#1a365d", fontSize: "12px", cursor: "pointer" }}>
+            Abdomen, Kulit & Neuro
           </button>
         </div>
 
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
           <button onClick={() => kirimPesan("[GANTI KASUS]")} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e0", background: "white", cursor: "pointer" }}>
-            🔄 Ganti Kasus Lain
+            Ganti Kasus Lain
           </button>
           <button onClick={() => kirimPesan("[EVALUASI]")} style={{ padding: "8px 12px", borderRadius: "6px", border: "none", background: "#0056b3", color: "white", cursor: "pointer" }}>
-            📋 Selesai & Minta Evaluasi
+            Selesai & Minta Evaluasi
           </button>
           <button onClick={() => setPesan([pesanAwal])} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e0", background: "white", cursor: "pointer" }}>
-            🗑️ Ulangi dari Awal
+            Ulangi dari Awal
           </button>
         </div>
       </div>
@@ -88,7 +94,7 @@ export default function HalamanSimulasi() {
             </div>
           </div>
         ))}
-        {sedangMengetik && <p style={{ fontSize: "13px", color: "#718096" }}>Memproses respons anamnesis / pemeriksaan fisik...</p>}
+        {sedangMengetik && <p style={{ fontSize: "13px", color: "#718096" }}>Memproses respons...</p>}
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); kirimPesan(ketikan); }} style={{ display: "flex", gap: "10px" }}>
@@ -96,7 +102,7 @@ export default function HalamanSimulasi() {
           type="text"
           value={ketikan}
           onChange={(e) => setKetikan(e.target.value)}
-          placeholder="Tanya ke orang tua atau minta pemeriksaan fisik (mis. 'periksa perut anak')..."
+          placeholder="Tanyakan keluhan atau minta pemeriksaan fisik spesifik (mis. 'tanda vitalnya berapa?')..."
           style={{ flex: 1, padding: "12px", borderRadius: "8px", border: "1px solid #cbd5e0", fontSize: "14px" }}
         />
         <button type="submit" disabled={sedangMengetik} style={{ padding: "12px 20px", borderRadius: "8px", border: "none", background: "#0056b3", color: "white", fontWeight: "bold", cursor: "pointer" }}>
